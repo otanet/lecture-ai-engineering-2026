@@ -109,8 +109,23 @@
 
 ### 実装・発展1・発展2 の記録
 
+### 実装の記録
+
+- 変えたところ：terraform.tfvars の model_id を 1 か所だけ変更（us.amazon.nova-lite-v1:0 → us.amazon.nova-micro-v1:0）
+- 変えた理由：より小さく安いモデルにしたとき、回答の質・速さ・トークン数がどう変わるかを確かめるため
+- plan の差分：aws_lambda_function.chat が「updated in-place」で、環境変数 MODEL_ID だけが変わる。Plan: 0 to add, 1 to change, 0 to destroy.
+- apply：Apply complete! Resources: 0 added, 1 changed, 0 destroyed.
+- 同じ質問（会話をクリアしてから「桃太郎の話を3行で教えて」）で比べた結果（どちらも初回起動）
+  - 変更前（Nova Lite）：入力 11／出力 92 トークン、Duration 3009.03 ms。4 文で、指示の 3 行より長い。一部に不正確な内容がある
+  - 変更後（Nova Micro）：入力 11／出力 45 トークン、Duration 2654.93 ms。1 文で短い。言い回しがやや不自然
+  - どちらも stopReason は end_turn（最後まで回答した）
+- 考察：Micro は出力トークンが約半分で、少し速く、単価も安い。ただし、回答が短く質がやや落ちる。この用途では、Lite のほうが向いていると判断した
+- 元に戻した結果：model_id を Lite に戻して plan（0 to add, 1 to change, 0 to destroy）→ apply → 再度の plan で No changes を確認した
+
+### 発展1・発展2 の記録
+
 - 未実施
 
 ## 片付け
 
-- 片付けの状況：後で行う（予定の時期：12月7日の夜）
+- 片付けの状況：後で行う（予定の時期：12月14日の夜）
